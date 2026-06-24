@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#0B0A12" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Vāṇi" />
+<meta name="description" content="Vāṇi — a voice-first AI Chief of Staff. Speak to your business in Telugu, Hindi or English and watch it answer." />
+<title>Vāṇi · వాణి</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0B0A12;
+    --bg-2:#100E1A;
+    --panel:#15131F;
+    --panel-2:#1B1828;
+    --line:#2A2638;
+    --ink:#EDE7F6;
+    --muted:#9A93B0;
+    --faint:#6B6480;
+    --saffron:#E8B25C;   /* sacred warmth — brand */
+    --ember:#F2754C;     /* listening / your voice */
+    --teal:#4FD1C5;      /* speaking / Vāṇi's voice */
+    --good:#6FCF97;
+    --bad:#EB6F77;
+    --radius:18px;
+    --shadow:0 18px 50px -22px rgba(0,0,0,.85);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -8%, #1A1430 0%, rgba(26,20,48,0) 60%),
+      radial-gradient(900px 500px at 100% 110%, #131a26 0%, rgba(19,26,38,0) 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"DM Sans",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100dvh;
+    overflow-x:hidden;
+  }
+  .telugu{font-family:"Noto Sans Telugu","DM Sans",sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+
+  /* ---------- top bar ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 14px}
+  .brand{display:flex;align-items:baseline;gap:9px;line-height:1}
+  .brand .gly{font-family:"Noto Sans Telugu",serif;font-size:26px;font-weight:700;
+    background:linear-gradient(160deg,var(--saffron),var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand .wm{font-family:"Cinzel",serif;font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--ink)}
+  .brand .tag{font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;margin-left:2px}
+  .toprow{display:flex;gap:8px;align-items:center}
+  .pill{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.06em;padding:8px 11px;border-radius:999px;cursor:pointer;
+    display:flex;align-items:center;gap:6px;transition:border-color .2s,background .2s}
+  .pill:hover{border-color:var(--saffron)}
+  .pill:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--saffron)}
+  .iconbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);
+    color:var(--muted);cursor:pointer;font-size:16px;display:grid;place-items:center;transition:.2s}
+  .iconbtn:hover{border-color:var(--saffron);color:var(--ink)}
+  .iconbtn:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
+
+  /* ---------- hero orb ---------- */
+  .stage{position:relative;display:grid;place-items:center;padding:18px 0 6px}
+  .orbwrap{position:relative;width:248px;height:248px;display:grid;place-items:center}
+  canvas#orb{position:absolute;inset:0;width:100%;height:100%}
+  .core{position:relative;z-index:2;width:118px;height:118px;border-radius:50%;border:none;cursor:pointer;
+    background:radial-gradient(circle at 38% 34%, #2a2440, #14111e 70%);
+    box-shadow:inset 0 0 0 1px rgba(232,178,92,.30), 0 14px 40px -14px rgba(0,0,0,.9);
+    display:grid;place-items:center;transition:transform .18s ease, box-shadow .3s ease}
+  .core:active{transform:scale(.96)}
+  .core:focus-visible{outline:2px solid var(--saffron);outline-offset:6px}
+  .core .mic{font-size:34px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+  .state-listening .core{box-shadow:inset 0 0 0 1px rgba(242,117,76,.6), 0 0 40px -4px rgba(242,117,76,.45)}
+  .state-speaking  .core{box-shadow:inset 0 0 0 1px rgba(79,209,197,.6), 0 0 40px -4px rgba(79,209,197,.4)}
+  .state-thinking  .core{box-shadow:inset 0 0 0 1px rgba(232,178,92,.6), 0 0 40px -4px rgba(232,178,92,.4)}
+
+  .status{margin-top:14px;text-align:center;min-height:46px}
+  .status .lead{font-family:"Cinzel",serif;letter-spacing:.06em;font-size:15px;color:var(--saffron)}
+  .status .sub{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.5;min-height:20px;padding:0 8px}
+  .status .sub.you{color:var(--ember)}
+  .status .sub.vani{color:var(--teal)}
+
+  /* text fallback / always-available typed command */
+  .composer{display:flex;gap:8px;margin:14px 2px 2px}
+  .composer input{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    color:var(--ink);font-family:"DM Sans";font-size:14px;padding:12px 14px;outline:none}
+  .composer input:focus{border-color:var(--saffron)}
+  .composer button{border:none;border-radius:12px;background:linear-gradient(160deg,var(--saffron),var(--ember));
+    color:#1a1206;font-weight:700;font-family:"DM Sans";font-size:14px;padding:0 16px;cursor:pointer}
+  .composer button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  /* free-feature quick actions */
+  .quick{margin:16px 2px 2px}
+  .quick .qlabel{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+  .quick .qlabel .ln{flex:1;height:1px;background:var(--line)}
+  .quick .qlabel small{font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--faint)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-family:"DM Sans";font-size:13px;padding:9px 13px;border-radius:999px;cursor:pointer;
+    display:flex;align-items:center;gap:7px;transition:.18s}
+  .chip:hover{border-color:var(--saffron);background:var(--panel-2)}
+  .chip:active{transform:scale(.97)}
+  .chip:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
+  .chip .ic{font-size:14px;line-height:1}
+
+  /* voice picker row */
+  .voicerow{display:flex;gap:8px;align-items:stretch}
+  .voicerow select{flex:1;min-width:0}
+  .sample{flex:none;border:1px solid var(--line);background:var(--panel-2);color:var(--saffron);
+    border-radius:11px;padding:0 14px;font-family:"DM Sans";font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.18s}
+  .sample:hover{border-color:var(--saffron)}
+  .sample:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
+
+  /* ---------- dashboard ---------- */
+  .board{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+  .board:empty{display:none}
+  .sectlabel{display:flex;align-items:center;gap:10px;margin:8px 2px 2px}
+  .sectlabel .ln{flex:1;height:1px;background:var(--line)}
+  .sectlabel span{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
+
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px 16px 15px;box-shadow:var(--shadow);
+    animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+  .card .ctitle{font-family:"DM Mono",monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .kpi .val{font-family:"Cinzel",serif;font-weight:700;font-size:27px;margin-top:8px;color:var(--ink);line-height:1.05}
+  .kpi .delta{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-family:"DM Mono",monospace;font-size:12px}
+  .kpi .delta.up{color:var(--good)} .kpi .delta.down{color:var(--bad)} .kpi .delta.flat{color:var(--muted)}
+
+  .list ul{list-style:none;margin:11px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .list li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink);line-height:1.4}
+  .list li .mk{margin-top:6px;width:6px;height:6px;border-radius:50%;background:var(--saffron);flex:none}
+
+  .chart{padding-bottom:18px}
+  .bars{display:flex;align-items:flex-end;gap:9px;height:118px;margin-top:14px}
+  .bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+  .bars .b .fill{width:100%;border-radius:6px 6px 3px 3px;
+    background:linear-gradient(180deg,var(--saffron),rgba(242,117,76,.55));min-height:4px;
+    animation:grow .6s cubic-bezier(.2,.9,.2,1) both}
+  @keyframes grow{from{height:0 !important;opacity:.4}}
+  .bars .b .xl{font-family:"DM Mono",monospace;font-size:10px;color:var(--faint)}
+  .bars .b .yl{font-family:"DM Mono",monospace;font-size:10px;color:var(--muted)}
+
+  .note{font-size:14.5px;line-height:1.6;color:var(--ink)}
+  .note .ctitle{margin-bottom:9px;display:block}
+
+  /* ---------- history ---------- */
+  .hist{margin-top:26px}
+  .hist .row{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+  .hist .row .who{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    flex:none;width:46px;padding-top:2px}
+  .hist .row.you .who{color:var(--ember)} .hist .row.vani .who{color:var(--teal)}
+  .hist .row .txt{font-size:13.5px;color:var(--muted);line-height:1.5}
+
+  .foot{margin-top:30px;text-align:center}
+  .foot .sig{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.06em;color:var(--faint);line-height:1.7}
+  .foot .sig b{color:var(--muted);font-weight:500}
+
+  /* ---------- sheet (settings) ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(5,4,10,.66);backdrop-filter:blur(3px);
+    opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;
+    background:var(--bg-2);border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;
+    padding:18px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);
+    max-height:88dvh;overflow-y:auto;box-shadow:0 -20px 60px -20px rgba(0,0,0,.8)}
+  .sheet.on{transform:none}
+  .sheet h3{font-family:"Cinzel",serif;letter-spacing:.05em;font-size:16px;margin:2px 0 2px}
+  .sheet .hint{font-size:12.5px;color:var(--muted);line-height:1.55;margin:0 0 14px}
+  .grip{width:40px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 14px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-family:"DM Mono",monospace;font-size:10.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+  .field input,.field select,.field textarea{width:100%;background:var(--panel);border:1px solid var(--line);
+    border-radius:11px;color:var(--ink);font-family:"DM Sans";font-size:14px;padding:11px 13px;outline:none}
+  .field textarea{font-family:"DM Mono",monospace;font-size:12px;line-height:1.5;resize:vertical;min-height:120px}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--saffron)}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--muted);
+    border-radius:11px;padding:10px;font-family:"DM Sans";font-size:13px;cursor:pointer;transition:.18s}
+  .seg button.on{border-color:var(--saffron);color:var(--ink);background:var(--panel-2)}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-family:"DM Mono",monospace;font-size:9.5px;
+    letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line)}
+  .badge.ai{color:var(--teal);border-color:rgba(79,209,197,.4)}
+  .badge.free{color:var(--saffron);border-color:rgba(232,178,92,.4)}
+  .savebtn{width:100%;border:none;border-radius:13px;background:linear-gradient(160deg,var(--saffron),var(--ember));
+    color:#1a1206;font-weight:700;font-family:"DM Sans";font-size:15px;padding:14px;cursor:pointer;margin-top:4px}
+  .linkbtn{background:none;border:none;color:var(--faint);font-family:"DM Mono",monospace;font-size:11px;
+    cursor:pointer;text-decoration:underline;padding:8px;width:100%;margin-top:6px}
+  .kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .kv .k{font-size:13px;color:var(--muted)} .kv .v{font-family:"DM Mono",monospace;font-size:12px;color:var(--ink)}
+
+  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+    background:var(--panel-2);border:1px solid var(--line);color:var(--ink);font-size:13px;padding:11px 16px;border-radius:12px;
+    opacity:0;pointer-events:none;transition:.28s;z-index:60;box-shadow:var(--shadow);max-width:90vw;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001s !important;transition-duration:.05s !important}
+  }
+  @media (max-width:380px){
+    .orbwrap{width:212px;height:212px}.core{width:104px;height:104px}.core .mic{font-size:30px}
+  }
+
+  /* ---------- data ingest ---------- */
+  .pvsum{font-size:13px;color:var(--muted);margin-bottom:11px;line-height:1.5}
+  .pvsum b{color:var(--ink);font-family:"DM Mono",monospace}
+  .pvsum .credit{color:var(--good)} .pvsum .debit{color:var(--bad)}
+  .pvempty{font-size:13px;color:var(--muted);padding:6px 0;line-height:1.55}
+  .txrow{display:flex;align-items:center;gap:11px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .txrow:last-child{border-bottom:none}
+  .txrow .d{font-family:"DM Mono",monospace;font-size:11px;color:var(--faint);width:44px;flex:none}
+  .txrow .p{flex:1;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .txrow .a{font-family:"DM Mono",monospace;font-size:12px;flex:none}
+  .txrow .a.credit{color:var(--good)} .txrow .a.debit{color:var(--bad)}
+  #feedPreview{margin:4px 0 14px;max-height:48vh;overflow-y:auto;border:1px solid var(--line);
+    border-radius:12px;padding:12px;background:var(--panel)}
+  #feedPreview:empty{display:none}
+  .togglechip{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel);
+    color:var(--muted);border-radius:999px;padding:9px 14px;font-size:12.5px;cursor:pointer;transition:.18s}
+  .togglechip.on{border-color:var(--teal);color:var(--teal);background:var(--panel-2)}
+  .togglechip .sw{width:30px;height:17px;border-radius:99px;background:var(--line);position:relative;transition:.18s;flex:none}
+  .togglechip.on .sw{background:rgba(79,209,197,.45)}
+  .togglechip .sw::after{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--ink);transition:.18s}
+  .togglechip.on .sw::after{left:15px}
+  .filebtn{display:block;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:13px;
+    color:var(--muted);font-size:13px;cursor:pointer;transition:.18s}
+  .filebtn:hover{border-color:var(--saffron);color:var(--ink)}
+  .filebtn input{display:none}
+  .rowbtns{display:flex;gap:8px}
+  .rowbtns .savebtn{margin-top:0}
+  .ghostbtn{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    border-radius:13px;padding:0 18px;font-family:"DM Sans";font-weight:600;font-size:14px;cursor:pointer;transition:.18s}
+  .ghostbtn:hover{border-color:var(--saffron);color:var(--ink)}
+  .ghostbtn:disabled,.savebtn:disabled{opacity:.4;cursor:default}
+
+  /* editable ledger */
+  .ledhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px;position:sticky;top:-12px;
+    background:var(--panel);padding:2px 0 8px;z-index:1}
+  #ledsum{font-size:12.5px;color:var(--muted)}
+  #ledsum b{color:var(--ink);font-family:"DM Mono",monospace}
+  #ledsum .credit{color:var(--good)} #ledsum .debit{color:var(--bad)}
+  .addrow{flex:none;border:1px solid var(--line);background:var(--panel-2);color:var(--saffron);border-radius:9px;
+    padding:7px 12px;font-family:"DM Sans";font-size:12.5px;font-weight:600;cursor:pointer;transition:.15s}
+  .addrow:hover{border-color:var(--saffron)}
+  .ledrow{border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-bottom:8px;background:var(--panel-2)}
+  .ledrow .top,.ledrow .bot{display:flex;align-items:center;gap:8px}
+  .ledrow .bot{margin-top:8px}
+  .ledrow input{background:var(--panel);border:1px solid var(--line);color:var(--ink);
+    font-family:"DM Sans";font-size:13px;padding:7px 9px;border-radius:8px;outline:none;min-width:0}
+  .ledrow input:focus{border-color:var(--saffron)}
+  .ledrow .ld-party{flex:1}
+  .ledrow .ld-amt{width:104px;text-align:right;font-family:"DM Mono",monospace}
+  .ledrow .ld-date{font-family:"DM Mono",monospace;font-size:12px;color:var(--muted);flex:none;width:138px;color-scheme:dark}
+  .ledrow .dirbtn{flex:none;border-radius:999px;border:1px solid var(--line);background:var(--panel);
+    font-family:"DM Mono",monospace;font-size:10.5px;letter-spacing:.03em;padding:7px 11px;cursor:pointer;transition:.15s}
+  .ledrow .dirbtn.credit{color:var(--good);border-color:rgba(111,207,151,.4)}
+  .ledrow .dirbtn.debit{color:var(--bad);border-color:rgba(235,111,119,.4)}
+  .ledrow .del{flex:none;margin-left:auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--faint);cursor:pointer;font-size:12px}
+  .ledrow .del:hover{color:var(--bad);border-color:rgba(235,111,119,.4)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <span class="gly telugu">వా</span>
+      <div>
+        <div class="wm">VĀṆI</div>
+        <div class="tag">Voice Chief of Staff</div>
+      </div>
+    </div>
+    <div class="toprow">
+      <button class="pill" id="langBtn" aria-label="Change language"><span class="dot"></span><span id="langLabel">EN</span></button>
+      <button class="iconbtn" id="openData" aria-label="Feed transaction data">🧾</button>
+      <button class="iconbtn" id="openSettings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage" id="stage">
+      <div class="orbwrap">
+        <canvas id="orb" aria-hidden="true"></canvas>
+        <button class="core" id="core" aria-label="Tap and speak">
+          <span class="mic" id="micGlyph">🎙️</span>
+        </button>
+      </div>
+      <div class="status" id="status" aria-live="polite">
+        <div class="lead" id="statusLead">Tap and speak</div>
+        <div class="sub" id="statusSub">Ask about cash, revenue, or your follow-ups</div>
+      </div>
+
+      <div class="composer">
+        <input id="textIn" type="text" placeholder="…or type a question" aria-label="Type a question" autocomplete="off" />
+        <button id="sendText">Ask</button>
+      </div>
+
+      <div class="quick" id="quick">
+        <div class="qlabel"><span class="badge free">Free · no key needed</span><span class="ln"></span><small>tap to try</small></div>
+        <div class="chips">
+          <button class="chip" data-q="cash position"><span class="ic">💰</span>Cash</button>
+          <button class="chip" data-q="weekly revenue"><span class="ic">📈</span>Revenue</button>
+          <button class="chip" data-q="show my follow ups"><span class="ic">✅</span>Follow-ups</button>
+          <button class="chip" data-q="overview"><span class="ic">📊</span>Overview</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="board" id="board" aria-live="polite"></section>
+
+    <section class="hist" id="histWrap" hidden>
+      <div class="sectlabel"><span>Conversation</span><span class="ln"></span></div>
+      <div id="hist"></div>
+    </section>
+
+    <footer class="foot">
+      <div class="sig">
+        <b>Designed &amp; Architected by Krishnamurthy Kandregula</b><br/>
+        · Made by Claude ·
+      </div>
+    </footer>
+  </main>
+</div>
+
+<!-- ============ settings sheet ============ -->
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-label="Settings" aria-modal="true">
+  <div class="grip"></div>
+  <h3>Settings</h3>
+  <p class="hint">Vāṇi works without a key — local commands read your saved business numbers aloud. Add a Claude key to ask anything in natural language.</p>
+
+  <div class="field">
+    <label>Mode</label>
+    <div class="kv"><span class="k"><span class="badge free">Free</span>&nbsp; Local voice commands</span><span class="v">always on</span></div>
+    <div class="kv" style="border-bottom:none"><span class="k"><span class="badge ai">AI</span>&nbsp; Natural-language brain</span><span class="v" id="aiStatus">off</span></div>
+  </div>
+
+  <div class="field">
+    <label>Claude API key (stays on this device)</label>
+    <input id="apiKey" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false" />
+  </div>
+
+  <div class="field">
+    <label>Model</label>
+    <select id="model">
+      <option value="claude-sonnet-4-6">Sonnet 4.6 — balanced</option>
+      <option value="claude-haiku-4-5-20251001">Haiku 4.5 — fastest reply</option>
+      <option value="claude-opus-4-8">Opus 4.8 — deepest</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Voice — spoken replies</label>
+    <div class="voicerow">
+      <select id="voiceSel"></select>
+      <button class="sample" id="sampleBtn" type="button">Hear sample</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Spoken language</label>
+    <div class="seg" id="langSeg">
+      <button data-lang="en" class="on">English</button>
+      <button data-lang="te">తెలుగు</button>
+      <button data-lang="hi">हिन्दी</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Your business context (editable)</label>
+    <textarea id="bizData" spellcheck="false"></textarea>
+  </div>
+
+  <button class="savebtn" id="saveBtn">Save</button>
+  <button class="linkbtn" id="resetBiz">Reset business data to sample</button>
+  <button class="linkbtn" id="clearHist">Clear conversation history</button>
+</aside>
+
+<!-- ============ feed data sheet ============ -->
+<div class="scrim" id="dataScrim"></div>
+<aside class="sheet" id="dataSheet" role="dialog" aria-label="Feed your numbers" aria-modal="true">
+  <div class="grip"></div>
+  <h3>Feed your numbers</h3>
+  <p class="hint">Vāṇi can't read your SMS inbox — no web app can. Forward or paste your bank alerts below, or upload a statement. <b>Locked PDFs</b> work — it'll ask for the password. Excel and Word must be unlocked first (no browser can decrypt those). Everything stays on this device.</p>
+
+  <div class="field">
+    <label>Paste bank alerts or statement rows</label>
+    <textarea id="feedText" placeholder="Rs.45,000 credited to A/c XX1234 on 21-Jun-26. Avl Bal Rs.12,40,000&#10;Rs.8,500 debited on 21-Jun-26 to Cotton Supplier&#10;&#10;…or paste CSV rows from your bank statement"></textarea>
+  </div>
+
+  <label class="filebtn">⬆ Upload statement — PDF, Excel, Word, CSV
+    <input id="fileIn" type="file" accept=".csv,.txt,.pdf,.xlsx,.xls,.docx,text/csv,text/plain,application/pdf" />
+  </label>
+
+  <div style="margin:14px 0 12px">
+    <button class="togglechip" id="aiParseToggle" type="button"><span class="sw"></span>Use AI to read messy formats</button>
+  </div>
+
+  <div class="rowbtns">
+    <button class="savebtn" id="importBtn">Read transactions</button>
+  </div>
+
+  <div id="feedPreview"></div>
+
+  <div class="rowbtns">
+    <button class="savebtn" id="commitBtn" disabled>Use this data</button>
+    <button class="ghostbtn" id="clearTx">Reset to sample</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Vāṇi — voice-first AI Chief of Staff
+   Single-file PWA · BYOK · honest free / AI split
+   ============================================================ */
+
+const LS = {
+  key:'vani.key', model:'vani.model', lang:'vani.lang',
+  biz:'vani.biz', hist:'vani.hist', voice:'vani.voice', tx:'vani.tx'
+};
+
+const SAMPLE_BIZ = {
+  business:"Sri Lakshmi Textiles",
+  owner:"Krishnamurthy",
+  currency:"₹",
+  cash_position:"₹12.4L",
+  cash_trend:"+8.2%",
+  runway_months:7,
+  kpis:[
+    {label:"Monthly revenue", value:"₹18.6L", delta:"+12%", trend:"up"},
+    {label:"Outstanding receivables", value:"₹4.1L", delta:"-6%", trend:"down"},
+    {label:"Active orders", value:"34", delta:"+5", trend:"up"},
+    {label:"Avg margin", value:"22%", delta:"flat", trend:"flat"}
+  ],
+  weekly_revenue:[
+    {day:"Mon",value:42},{day:"Tue",value:51},{day:"Wed",value:38},
+    {day:"Thu",value:64},{day:"Fri",value:72},{day:"Sat",value:88}
+  ],
+  followups:[
+    "Call cotton supplier — confirm the festive-season order",
+    "Approve Q2 payroll before Friday",
+    "Follow up on ₹1.2L pending from Anand Stores",
+    "Review the new Hyderabad showroom lease"
+  ]
+};
+
+const LANG = {
+  en:{ code:'en-IN', label:'EN', tap:'Tap and speak', listening:'Listening…',
+       thinking:'Thinking…', speaking:'Speaking…',
+       hint:'Ask about cash, revenue, or your follow-ups',
+       noSpeech:'Speech not available here — type your question instead',
+       greetNoAI:'Add a Claude key in settings to ask anything. For now I can read your saved numbers — try "cash", "revenue" or "follow ups".' },
+  te:{ code:'te-IN', label:'తె', tap:'నొక్కి మాట్లాడండి', listening:'వింటున్నాను…',
+       thinking:'ఆలోచిస్తున్నాను…', speaking:'చెబుతున్నాను…',
+       hint:'నగదు, ఆదాయం లేదా మీ పనుల గురించి అడగండి',
+       noSpeech:'ఇక్కడ వాయిస్ లేదు — దయచేసి టైప్ చేయండి',
+       greetNoAI:'AI కోసం సెట్టింగ్స్‌లో Claude కీ జోడించండి. ప్రస్తుతం "cash", "revenue" లేదా "follow ups" అని అడగండి.' },
+  hi:{ code:'hi-IN', label:'हि', tap:'दबाएँ और बोलें', listening:'सुन रहा हूँ…',
+       thinking:'सोच रहा हूँ…', speaking:'बता रहा हूँ…',
+       hint:'नकद, आय या अपने फ़ॉलो-अप के बारे में पूछें',
+       noSpeech:'यहाँ आवाज़ उपलब्ध नहीं — कृपया टाइप करें',
+       greetNoAI:'AI के लिए सेटिंग्स में Claude key जोड़ें। अभी "cash", "revenue" या "follow ups" पूछें।' }
+};
+
+/* ---------- state ---------- */
+let state = {
+  key: localStorage.getItem(LS.key) || '',
+  model: localStorage.getItem(LS.model) || 'claude-sonnet-4-6',
+  lang: localStorage.getItem(LS.lang) || 'en',
+  voice: localStorage.getItem(LS.voice) || '',
+  tx: JSON.parse(localStorage.getItem(LS.tx) || '[]'),
+  biz: loadBiz(),
+  hist: JSON.parse(localStorage.getItem(LS.hist) || '[]'),
+  mode:'idle'
+};
+function loadBiz(){
+  try{ return JSON.parse(localStorage.getItem(LS.biz)) || structuredClone(SAMPLE_BIZ); }
+  catch(e){ return structuredClone(SAMPLE_BIZ); }
+}
+
+/* ---------- elements ---------- */
+const $ = s => document.querySelector(s);
+const stage=$('#stage'), statusLead=$('#statusLead'), statusSub=$('#statusSub');
+const board=$('#board'), core=$('#core'), micGlyph=$('#micGlyph');
+const langBtn=$('#langBtn'), langLabel=$('#langLabel');
+
+/* ============================================================
+   1. REACTIVE VOICE ORB  (the signature)
+   ============================================================ */
+const canvas=$('#orb'), ctx=canvas.getContext('2d');
+let DPR=Math.min(window.devicePixelRatio||1,2), W=0,H=0;
+function sizeCanvas(){
+  const r=canvas.getBoundingClientRect();
+  W=r.width; H=r.height;
+  canvas.width=W*DPR; canvas.height=H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+let analyser=null, freqData=null, micStream=null;
+let amp=0, t=0;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function modeColor(){
+  if(state.mode==='listening') return [242,117,76];   // ember
+  if(state.mode==='speaking')  return [79,209,197];    // teal
+  if(state.mode==='thinking')  return [232,178,92];    // saffron
+  return [232,178,92];
+}
+function drawOrb(){
+  t+=0.016;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2, cy=H/2;
+  // live amplitude from mic when listening
+  let level=0;
+  if(analyser && state.mode==='listening'){
+    analyser.getByteFrequencyData(freqData);
+    let s=0; for(let i=0;i<freqData.length;i++) s+=freqData[i];
+    level=(s/freqData.length)/255;
+  } else if(state.mode==='speaking'){
+    level=0.4+0.35*Math.abs(Math.sin(t*7));
+  } else if(state.mode==='thinking'){
+    level=0.25+0.18*Math.abs(Math.sin(t*4));
+  } else {
+    level=0.10+0.05*Math.sin(t*1.4); // idle breathing
+  }
+  amp += (level-amp)*0.18;
+  const [r,g,b]=modeColor();
+  const base=Math.min(W,H)/2 - 18;
+
+  // outer glow rings
+  for(let ring=3; ring>=1; ring--){
+    const rad=base*(0.55+ring*0.13) + amp*42*ring;
+    const a=(0.05*ring)*(0.6+amp);
+    ctx.beginPath(); ctx.arc(cx,cy,rad,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(${r},${g},${b},${a})`;
+    ctx.lineWidth=1.2; ctx.stroke();
+  }
+  // reactive waveform ring
+  const pts=72, baseR=base*0.62;
+  ctx.beginPath();
+  for(let i=0;i<=pts;i++){
+    const ang=(i/pts)*Math.PI*2;
+    let wob;
+    if(analyser && state.mode==='listening'){
+      const fi=Math.floor((i/pts)*freqData.length);
+      wob=(freqData[fi]/255)*30;
+    } else {
+      wob=Math.sin(ang*4 + t*3)*(6+amp*22) + Math.sin(ang*7 - t*2)*(3+amp*10);
+    }
+    const rad=baseR + wob + amp*14;
+    const x=cx+Math.cos(ang)*rad, y=cy+Math.sin(ang)*rad;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  const grad=ctx.createRadialGradient(cx,cy,baseR*0.4,cx,cy,baseR*1.4);
+  grad.addColorStop(0,`rgba(${r},${g},${b},${0.18+amp*0.25})`);
+  grad.addColorStop(1,`rgba(${r},${g},${b},0)`);
+  ctx.fillStyle=grad; ctx.fill();
+  ctx.strokeStyle=`rgba(${r},${g},${b},${0.55+amp*0.4})`;
+  ctx.lineWidth=1.6; ctx.stroke();
+
+  if(!reduceMotion) requestAnimationFrame(drawOrb);
+}
+window.addEventListener('resize', sizeCanvas);
+
+/* ============================================================
+   2. MIC ANALYSER (for the reactive ring)
+   ============================================================ */
+async function startAnalyser(){
+  if(analyser) return;
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const ac=new (window.AudioContext||window.webkitAudioContext)();
+    const src=ac.createMediaStreamSource(micStream);
+    analyser=ac.createAnalyser(); analyser.fftSize=128;
+    freqData=new Uint8Array(analyser.frequencyBinCount);
+    src.connect(analyser);
+  }catch(e){ /* mic blocked — orb still animates synthetically */ }
+}
+
+/* ============================================================
+   3. SPEECH RECOGNITION
+   ============================================================ */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog=null, recognizing=false;
+const speechOK = !!SR;
+
+function makeRecognizer(){
+  if(!SR) return null;
+  const r=new SR();
+  r.lang=LANG[state.lang].code;
+  r.interimResults=true;
+  r.maxAlternatives=1;
+  r.continuous=false;
+  r.onstart=()=>{ recognizing=true; };
+  r.onresult=(e)=>{
+    let interim='', final='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const txt=e.results[i][0].transcript;
+      if(e.results[i].isFinal) final+=txt; else interim+=txt;
+    }
+    setSub(interim||final, 'you');
+    if(final.trim()){ stopListening(); handleQuery(final.trim()); }
+  };
+  r.onerror=(e)=>{ stopListening(); if(e.error==='not-allowed') toast('Microphone blocked — type instead'); };
+  r.onend=()=>{ recognizing=false; if(state.mode==='listening') setMode('idle'); };
+  return r;
+}
+
+function toggleListen(){
+  if(state.mode==='speaking'){ window.speechSynthesis.cancel(); setMode('idle'); return; }
+  if(recognizing){ stopListening(); return; }
+  if(!speechOK){ toast(LANG[state.lang].noSpeech); $('#textIn').focus(); return; }
+  startListening();
+}
+async function startListening(){
+  await startAnalyser();
+  recog=makeRecognizer();
+  if(!recog){ toast(LANG[state.lang].noSpeech); return; }
+  setMode('listening'); setSub('', 'you');
+  try{ recog.start(); }catch(e){}
+}
+function stopListening(){
+  if(recog){ try{ recog.stop(); }catch(e){} }
+  recognizing=false;
+}
+
+/* ============================================================
+   4. SPEECH SYNTHESIS
+   ============================================================ */
+// known Indian-accent voice names across platforms (iOS/macOS, Windows, Android/Chrome)
+const INDIAN_VOICE_RX=/rishi|heera|ravi|veena|aditi|priya|neerja|kanya|isha|prabhat|hemant|lekha|sangeeta|google.*(india|english\s*\(india\))/i;
+
+// turn business shorthand into words a TTS voice says naturally in Indian English
+function normalizeForSpeech(text, lang){
+  let s=String(text||'');
+  // currency: ₹12.4L → "12.4 lakh rupees", ₹1.2Cr, ₹72K, ₹500
+  s=s.replace(/₹\s*([\d,]+(?:\.\d+)?)\s*(crore|cr|lakhs|lakh|l|k)?/gi,(m,num,unit)=>{
+    num=num.replace(/,/g,'');
+    const u=(unit||'').toLowerCase();
+    const word=/^cr|crore/.test(u)?' crore':/^l|lakh/.test(u)?' lakh':/^k/.test(u)?' thousand':'';
+    return lang==='en' ? (num+word+' rupees') : (num+word);
+  });
+  if(lang!=='en') return s.replace(/₹/g,'').trim();
+  // percentages, with +/- spoken as up/down
+  s=s.replace(/([+\-])?\s*([\d.]+)\s*%/g,(m,sign,num)=>{
+    const dir=sign==='+'?'up ':sign==='-'?'down ':'';
+    return dir+num+' percent';
+  });
+  // everyday abbreviations
+  s=s.replace(/\bvs\.?\b/gi,'versus')
+     .replace(/\bapprox\.?\b/gi,'approximately')
+     .replace(/\bQ([1-4])\b/g,'quarter $1')
+     .replace(/\bFY\b/g,'financial year')
+     .replace(/\bmo\b/gi,'months')
+     .replace(/\bKPIs?\b/g,'key metrics')
+     .replace(/₹/g,'rupees ');
+  return s.replace(/\s{2,}/g,' ').trim();
+}
+
+function pickVoice(){
+  const voices=window.speechSynthesis.getVoices();
+  const code=LANG[state.lang].code.toLowerCase();   // e.g. en-in
+  const prefix=state.lang;                            // en
+  // honour a saved choice only if it matches the current language family
+  if(state.voice){
+    const ov=voices.find(v=>v.voiceURI===state.voice||v.name===state.voice);
+    if(ov && ov.lang.toLowerCase().startsWith(prefix)) return ov;
+  }
+  const norm=v=>v.lang.replace('_','-').toLowerCase();
+  const exact=voices.filter(v=>norm(v)===code);
+  return exact.find(v=>INDIAN_VOICE_RX.test(v.name))
+      || exact[0]
+      || voices.filter(v=>norm(v).startsWith(prefix)).find(v=>INDIAN_VOICE_RX.test(v.name))
+      || voices.find(v=>norm(v).startsWith(prefix))
+      || null;
+}
+
+function speak(text){
+  if(!('speechSynthesis' in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(normalizeForSpeech(text, state.lang));
+  u.lang=LANG[state.lang].code;
+  const v=pickVoice(); if(v) u.voice=v;
+  u.rate=0.97; u.pitch=1.0;   // slightly measured cadence reads as natural Indian English
+  u.onstart=()=>setMode('speaking');
+  u.onend=()=>setMode('idle');
+  window.speechSynthesis.speak(u);
+}
+
+/* ============================================================
+   5. QUERY ROUTING  —  AI brain  OR  local commands
+   ============================================================ */
+async function handleQuery(q){
+  pushHist('you', q);
+  if(state.key){ await askClaude(q); }
+  else { localAnswer(q); }
+}
+
+/* ---- 5a. local (free) command matching ---- */
+function localAnswer(q){
+  const s=q.toLowerCase();
+  const b=state.biz; const cards=[]; let speech='';
+
+  if(/cash|నగదు|नकद/.test(s)){
+    cards.push({type:'kpi',label:'Cash position',value:b.cash_position,delta:b.cash_trend,trend:b.cash_trend.includes('-')?'down':'up'});
+    if(b.runway_months) cards.push({type:'kpi',label:'Runway',value:b.runway_months+' mo',delta:'',trend:'flat'});
+    speech=`Cash position is ${b.cash_position}, ${b.cash_trend} this month.`;
+  } else if(/revenue|sales|ఆదాయ|आय|बिक्री/.test(s)){
+    cards.push({type:'chart',label:'Weekly revenue (₹K)',bars:b.weekly_revenue.map(d=>({x:d.day,y:d.value}))});
+    const tot=b.weekly_revenue.reduce((a,d)=>a+d.value,0);
+    speech=`This week's revenue totals about ₹${tot}K, trending up toward the weekend.`;
+  } else if(/follow|pending|task|పని|काम/.test(s)){
+    cards.push({type:'list',label:'Open follow-ups',items:b.followups});
+    speech=`You have ${b.followups.length} open follow-ups. The most urgent: ${b.followups[0]}.`;
+  } else if(/kpi|number|metric|overview|brief|సంఖ్య|आंकड़े/.test(s)){
+    b.kpis.forEach(k=>cards.push({type:'kpi',label:k.label,value:k.value,delta:k.delta,trend:k.trend}));
+    speech=`Here is your snapshot — revenue ${b.kpis[0].value}, ${b.kpis[2].value} active orders.`;
+  } else {
+    speech=LANG[state.lang].greetNoAI;
+    cards.push({type:'note',label:'Try saying',text:'“cash” · “revenue” · “follow ups” · “overview”. Add a Claude key in settings to ask anything.'});
+  }
+  renderCards(cards);
+  pushHist('vani', speech);
+  setMode('idle'); setSub(speech,'vani');
+  speak(speech);
+}
+
+/* ---- 5b. Claude (AI) ---- */
+function buildSystem(){
+  return `You are Vāṇi, a warm, sharp AI Chief of Staff for a small business owner in India. `+
+  `You receive the owner's live business data as JSON and answer questions about it. `+
+  `Reply in the user's language (code: ${state.lang}). Keep spoken replies to 2 short sentences, conversational, India-context (₹, lakhs).\n\n`+
+  `BUSINESS DATA:\n${JSON.stringify(state.biz)}\n\n`+
+  `You MUST respond with ONLY a valid JSON object, no markdown, no backticks, in this exact shape:\n`+
+  `{"language":"${state.lang}","speech":"<spoken reply>","cards":[ ... ]}\n`+
+  `Each card is one of:\n`+
+  `{"type":"kpi","label":"...","value":"...","delta":"+5%","trend":"up|down|flat"}\n`+
+  `{"type":"list","label":"...","items":["...","..."]}\n`+
+  `{"type":"chart","label":"... (unit)","bars":[{"x":"Mon","y":42}]}\n`+
+  `{"type":"note","label":"...","text":"..."}\n`+
+  `Pick 1-4 cards that best visualise the answer. If the question is general, choose what's most useful. Never invent data not derivable from the JSON.`;
+}
+
+async function askClaude(q){
+  setMode('thinking'); setSub(LANG[state.lang].thinking);
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':state.key,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:state.model,
+        max_tokens:1024,
+        system:buildSystem(),
+        messages:[{role:'user',content:q}]
+      })
+    });
+    if(!res.ok){
+      const errTxt = res.status===401 ? 'Key rejected — check it in settings'
+                   : res.status===429 ? 'Rate limited — try again in a moment'
+                   : `Request failed (${res.status})`;
+      throw new Error(errTxt);
+    }
+    const data=await res.json();
+    let txt=(data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();
+    txt=txt.replace(/^```json/i,'').replace(/```$/,'').replace(/^```/,'').trim();
+    let parsed;
+    try{ parsed=JSON.parse(txt); }
+    catch(e){
+      const m=txt.match(/\{[\s\S]*\}/);
+      parsed=m?JSON.parse(m[0]):{speech:txt,cards:[]};
+    }
+    const speech=parsed.speech||'';
+    renderCards(Array.isArray(parsed.cards)?parsed.cards:[]);
+    pushHist('vani', speech);
+    setMode('idle'); setSub(speech,'vani');
+    speak(speech);
+  }catch(err){
+    setMode('idle');
+    setSub(err.message,'vani');
+    toast(err.message);
+  }
+}
+
+/* ============================================================
+   D. DATA INGEST — turn real transactions into live numbers
+   ============================================================ */
+let pendingTx=[];
+
+function iso(y,mo,d){ return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function normDate(s){
+  s=String(s||'').trim();
+  const today=new Date().toISOString().slice(0,10);
+  if(!s) return today;
+  let m;
+  if(m=s.match(/^(\d{4})-(\d{2})-(\d{2})/)) return `${m[1]}-${m[2]}-${m[3]}`;
+  const mon={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+  if(m=s.match(/(\d{1,2})[-\/ ]([A-Za-z]{3,})[-\/ ](\d{2,4})/)){
+    const mo=mon[m[2].slice(0,3).toLowerCase()];
+    if(mo!=null){ let y=+m[3]; if(y<100)y+=2000; return iso(y,mo+1,+m[1]); }
+  }
+  if(m=s.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/)){       // Indian day-first
+    let y=+m[3]; if(y<100)y+=2000; return iso(y,+m[2],+m[1]);
+  }
+  const d=new Date(s); return isNaN(d)?today:d.toISOString().slice(0,10);
+}
+function inr(n){
+  n=Number(n)||0; const a=Math.abs(n);
+  if(a>=1e7) return '₹'+(Math.round(n/1e7*100)/100)+'Cr';
+  if(a>=1e5) return '₹'+(Math.round(n/1e5*10)/10)+'L';
+  return '₹'+Math.round(n).toLocaleString('en-IN');
+}
+function numOf(s){ return parseFloat(String(s==null?'':s).replace(/[^\d.\-]/g,''))||0; }
+
+/* ---- CSV statement parser ---- */
+function parseCSV(text){
+  const rows=[]; let f='',row=[],q=false;
+  for(let i=0;i<text.length;i++){ const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(f); f=''; }
+    else if(c==='\n'||c==='\r'){ if(f!==''||row.length){ row.push(f); rows.push(row); row=[]; f=''; } if(c==='\r'&&text[i+1]==='\n')i++; }
+    else f+=c;
+  }
+  if(f!==''||row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r=>r.some(x=>String(x).trim()!==''));
+}
+function looksCSV(text){
+  const first=(text.split(/\n/)[0]||'').toLowerCase();
+  return first.includes(',') && /(date|narration|description|amount|balance|debit|credit|withdrawal|deposit)/.test(first);
+}
+function csvToTx(text){
+  const rows=parseCSV(text); if(rows.length<2) return [];
+  const head=rows[0].map(h=>String(h).trim().toLowerCase());
+  const find=(...k)=>head.findIndex(h=>k.some(x=>h.includes(x)));
+  const di=find('date'), dd=find('narration','description','particular','remark','detail','transaction'),
+        debit=find('withdrawal','debit'), credit=find('deposit','credit'),
+        amt=find('amount'), bal=find('balance','closing');
+  const tx=[];
+  for(let r=1;r<rows.length;r++){
+    const row=rows[r]; let amount=0,dir='credit';
+    if(debit>-1||credit>-1){ const d=numOf(row[debit]),c=numOf(row[credit]); if(d>0){amount=d;dir='debit';} else {amount=c;dir='credit';} }
+    else if(amt>-1){ const a=numOf(row[amt]); amount=Math.abs(a); dir=a<0?'debit':'credit'; }
+    if(!amount) continue;
+    tx.push({ date:normDate(row[di]), party:String(row[dd]||'').trim().slice(0,60), amount, dir, balance: bal>-1?numOf(row[bal]):null });
+  }
+  return tx;
+}
+
+/* ---- bank-SMS / line parser (Indian formats) ---- */
+function smsToTx(text){
+  const lines=text.split(/\n+/).map(l=>l.trim()).filter(Boolean); const tx=[];
+  for(const ln of lines){
+    const am=ln.match(/(?:rs|inr)\.?\s*([\d,]+(?:\.\d+)?)/i); if(!am) continue;
+    const amount=parseFloat(am[1].replace(/,/g,'')); if(!amount) continue;
+    const dir=/credit|received|deposit|added|refund/i.test(ln)?'credit'
+            :/debit|spent|withdrawn|paid|sent|purchase|txn/i.test(ln)?'debit':'credit';
+    const bm=ln.match(/(?:avl|avail\w*|bal\w*)[^\d]*([\d,]+(?:\.\d+)?)/i);
+    const dm=ln.match(/(\d{1,2}[-\/ ][A-Za-z]{3,9}[-\/ ]\d{2,4})|(\d{4}-\d{2}-\d{2})|(\d{1,2}\/\d{1,2}\/\d{2,4})/);
+    const pm=ln.match(/(?:from|to|at|via)\s+(?!a\/?c\b|ac\b|account\b|your\b|bank\b)([A-Za-z][\w .&\/-]{2,50})/i);
+    let party='';
+    if(pm){ party=pm[1].split(/\b(?:avl|avbl|avail\w*|bal\w*|upi|imps|neft|on|by|ref|info|a\/c)\b|[.,;]/i)[0].trim(); }
+    tx.push({ date:normDate(dm?dm[0]:''), party:party.slice(0,60), amount, dir, balance: bm?parseFloat(bm[1].replace(/,/g,'')):null });
+  }
+  return tx;
+}
+
+/* ---- AI parser (BYOK) for messy / mixed formats ---- */
+async function aiParse(text){
+  const sys=`Extract financial transactions from the user's pasted bank SMS or statement text. `+
+    `Return ONLY a JSON array, no prose, no backticks. Each item: `+
+    `{"date":"YYYY-MM-DD","party":"counterparty or description","amount":<positive number of rupees>,"dir":"credit"|"debit","balance":<number or null>}. `+
+    `Infer dir from words like credited/debited/spent/received. Indian number formats (lakh/crore, commas). If the year is missing assume ${new Date().getFullYear()}.`;
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':state.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:state.model,max_tokens:2048,system:sys,messages:[{role:'user',content:text.slice(0,12000)}]})
+  });
+  if(!res.ok) throw new Error('AI import failed ('+res.status+')');
+  const data=await res.json();
+  let t=(data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('').trim();
+  t=t.replace(/^```json/i,'').replace(/```$/,'').replace(/^```/,'').trim();
+  const m=t.match(/\[[\s\S]*\]/);
+  return JSON.parse(m?m[0]:t);
+}
+
+/* ---- recompute the dashboard from transactions ---- */
+function deriveBiz(tx){
+  const biz=structuredClone(state.biz);                  // keep business name + follow-ups
+  const sorted=[...tx].sort((a,b)=>a.date.localeCompare(b.date));
+  const withBal=sorted.filter(t=>t.balance!=null);
+  const cash=withBal.length ? withBal[withBal.length-1].balance
+           : sorted.reduce((s,t)=>s+(t.dir==='credit'?t.amount:-t.amount),0);
+  const ym=new Date().toISOString().slice(0,7);
+  const credIn =sorted.filter(t=>t.dir==='credit'&&t.date.slice(0,7)===ym).reduce((s,t)=>s+t.amount,0);
+  const debOut =sorted.filter(t=>t.dir==='debit' &&t.date.slice(0,7)===ym).reduce((s,t)=>s+t.amount,0);
+  const net=credIn-debOut;
+  const byDay={};
+  sorted.filter(t=>t.dir==='credit').forEach(t=>{ byDay[t.date]=(byDay[t.date]||0)+t.amount; });
+  const days=Object.keys(byDay).sort().slice(-6);
+
+  biz.cash_position=inr(cash);
+  biz.cash_trend=(net>=0?'+':'-')+inr(Math.abs(net));    // sign drives trend arrow
+  biz.weekly_revenue=days.length ? days.map(d=>({day:new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'short'}), value:Math.round(byDay[d]/1000)}))
+                                 : biz.weekly_revenue;
+  biz.kpis=[
+    {label:'Money in (this month)',  value:inr(credIn), delta:'', trend:'up'},
+    {label:'Money out (this month)', value:inr(debOut), delta:'', trend:'down'},
+    {label:'Net flow',               value:inr(net),    delta:'', trend:net>=0?'up':'down'},
+    {label:'Transactions',           value:String(tx.length), delta:'', trend:'flat'}
+  ];
+  biz._source='imported';
+  return biz;
+}
+
+function commitTx(tx){
+  if(!tx.length) return;
+  state.tx=tx.slice(-500);
+  localStorage.setItem(LS.tx, JSON.stringify(state.tx));
+  state.biz=deriveBiz(state.tx);
+  localStorage.setItem(LS.biz, JSON.stringify(state.biz));
+  closeData();
+  toast(`Imported ${tx.length} transactions — numbers updated`);
+  handleQuery('overview');
+}
+
+/* ---- UI: read → EDITABLE LEDGER → commit ---- */
+function setDataBusy(b){ const el=$('#importBtn'); el.disabled=b; el.textContent=b?'Reading…':'Read transactions'; }
+
+function ledgerRowHTML(t,i){
+  const dirLabel=t.dir==='credit'?'Credit ▲':'Debit ▼';
+  return `<div class="ledrow" data-i="${i}">
+    <div class="top">
+      <input class="ld-party" data-i="${i}" data-k="party" value="${esc(t.party||'')}" placeholder="Description" />
+      <input class="ld-amt" data-i="${i}" data-k="amount" type="number" inputmode="decimal" min="0" value="${Number(t.amount)||0}" />
+    </div>
+    <div class="bot">
+      <input class="ld-date" data-i="${i}" data-k="date" type="date" value="${esc(t.date)}" />
+      <button class="dirbtn ${t.dir}" data-i="${i}" type="button">${dirLabel}</button>
+      <button class="del" data-i="${i}" type="button" aria-label="Delete row">✕</button>
+    </div>
+  </div>`;
+}
+function updateLedgerSummary(){
+  const el=$('#ledsum'); if(!el) return;
+  const credit=pendingTx.filter(t=>t.dir==='credit').reduce((s,t)=>s+(Number(t.amount)||0),0);
+  const debit =pendingTx.filter(t=>t.dir==='debit') .reduce((s,t)=>s+(Number(t.amount)||0),0);
+  el.innerHTML=`<b>${pendingTx.length}</b> rows · <span class="credit">+${esc(inr(credit))}</span> in · <span class="debit">−${esc(inr(debit))}</span> out`;
+}
+function wireLedger(){
+  const add=$('#addRow'); if(add) add.onclick=addLedgerRow;
+  document.querySelectorAll('#feedPreview input').forEach(inp=>{
+    inp.oninput=()=>{
+      const i=+inp.dataset.i, k=inp.dataset.k;
+      pendingTx[i][k] = k==='amount' ? Math.abs(parseFloat(inp.value)||0) : inp.value;
+      if(k==='amount') updateLedgerSummary();
+    };
+  });
+  document.querySelectorAll('#feedPreview .dirbtn').forEach(b=>{
+    b.onclick=()=>{
+      const i=+b.dataset.i;
+      pendingTx[i].dir = pendingTx[i].dir==='credit'?'debit':'credit';
+      b.className='dirbtn '+pendingTx[i].dir;
+      b.textContent = pendingTx[i].dir==='credit'?'Credit ▲':'Debit ▼';
+      updateLedgerSummary();
+    };
+  });
+  document.querySelectorAll('#feedPreview .del').forEach(b=>{
+    b.onclick=()=>{ pendingTx.splice(+b.dataset.i,1); renderLedger(pendingTx); };
+  });
+}
+function renderLedger(tx){
+  pendingTx=Array.isArray(tx)?tx:[];
+  const box=$('#feedPreview'), commit=$('#commitBtn');
+  if(!pendingTx.length){
+    box.innerHTML='<div class="pvempty">No transactions found. Turn on the AI toggle for messy PDFs, or add a row by hand.</div>'+
+      '<button class="addrow" id="addRow">+ Add a row</button>';
+    $('#addRow').onclick=addLedgerRow;
+    commit.disabled=false;   // allow manual entry
+    return;
+  }
+  const head='<div class="ledhead"><span id="ledsum"></span><button class="addrow" id="addRow">+ Add</button></div>';
+  box.innerHTML=head+pendingTx.map((t,i)=>ledgerRowHTML(t,i)).join('');
+  wireLedger();
+  updateLedgerSummary();
+  commit.disabled=false;
+}
+function addLedgerRow(){
+  pendingTx.push({date:new Date().toISOString().slice(0,10),party:'',amount:0,dir:'credit',balance:null});
+  renderLedger(pendingTx);
+  const rows=document.querySelectorAll('#feedPreview .ledrow');
+  const last=rows[rows.length-1];
+  if(last){ last.scrollIntoView({block:'nearest'}); const p=last.querySelector('.ld-party'); if(p) p.focus(); }
+}
+const showPreview=renderLedger;   // keep entry point name used by runImport
+async function runImport(){
+  const text=$('#feedText').value.trim();
+  if(!text){ toast('Paste some alerts or rows first'); return; }
+  let tx=[];
+  try{
+    if($('#aiParseToggle').classList.contains('on')){
+      setDataBusy(true); tx=await aiParse(text); setDataBusy(false);
+    } else {
+      tx = looksCSV(text) ? csvToTx(text) : smsToTx(text);
+      if(!tx.length && /,/.test(text)) tx=csvToTx(text);
+    }
+  }catch(err){ setDataBusy(false); toast(err.message||'Could not read that'); return; }
+  tx=(Array.isArray(tx)?tx:[]).filter(t=>t&&t.amount).map(t=>({
+    date:normDate(t.date), party:String(t.party||'').slice(0,60),
+    amount:Math.abs(Number(t.amount))||0, dir:t.dir==='debit'?'debit':'credit',
+    balance:(t.balance!=null&&t.balance!=='')?Number(t.balance):null
+  })).filter(t=>t.amount);
+  showPreview(tx);
+}
+
+function openData(){ $('#dataScrim').classList.add('on'); $('#dataSheet').classList.add('on'); }
+function closeData(){ $('#dataScrim').classList.remove('on'); $('#dataSheet').classList.remove('on'); }
+
+$('#openData').onclick=openData;
+$('#dataScrim').onclick=closeData;
+$('#importBtn').onclick=runImport;
+$('#commitBtn').onclick=()=>{
+  const clean=pendingTx.map(t=>({
+    date:normDate(t.date), party:String(t.party||'').slice(0,60),
+    amount:Math.abs(parseFloat(t.amount)||0), dir:t.dir==='debit'?'debit':'credit',
+    balance:(t.balance!=null&&t.balance!=='')?Number(t.balance):null
+  })).filter(t=>t.amount>0);
+  if(!clean.length){ toast('Add at least one row with an amount'); return; }
+  commitTx(clean);
+};
+$('#aiParseToggle').onclick=function(){
+  if(!state.key){ toast('Add a Claude key in settings to use AI import'); return; }
+  this.classList.toggle('on');
+};
+/* ---- rich file readers: lazy-loaded, only fetched when used ---- */
+const CDN={
+  pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  pdfWorker:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+  mammoth:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'
+};
+function loadScript(src){
+  return new Promise((res,rej)=>{
+    if([...document.scripts].some(s=>s.src===src)) return res();
+    const s=document.createElement('script'); s.src=src;
+    s.onload=()=>res();
+    s.onerror=()=>rej(new Error('Could not load the reader — check your internet'));
+    document.head.appendChild(s);
+  });
+}
+
+async function readPDF(file){
+  await loadScript(CDN.pdf);
+  const pdfjs=window.pdfjsLib;
+  pdfjs.GlobalWorkerOptions.workerSrc=CDN.pdfWorker;
+  const data=new Uint8Array(await file.arrayBuffer());
+  const task=pdfjs.getDocument({data});
+  let cancelled=false;
+  task.onPassword=(updatePassword,reason)=>{
+    if(cancelled) return;
+    const again=reason===pdfjs.PasswordResponses.INCORRECT_PASSWORD;
+    const pw=window.prompt(again?'Wrong password — try again:':'This statement is locked. Enter its password:');
+    if(pw==null){ cancelled=true; task.destroy(); return; }
+    updatePassword(pw);
+  };
+  let pdf;
+  try{ pdf=await task.promise; }
+  catch(err){ throw new Error(cancelled?'A password is needed to open this PDF':'Could not open this PDF'); }
+  let text='';
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p);
+    const c=await page.getTextContent();
+    text+=c.items.map(i=>i.str).join(' ')+'\n';
+  }
+  return text;
+}
+
+async function readXLSX(file){
+  await loadScript(CDN.xlsx);
+  const buf=new Uint8Array(await file.arrayBuffer());
+  let wb;
+  try{ wb=window.XLSX.read(buf,{type:'array'}); }
+  catch(err){ throw new Error('Locked or unreadable Excel. Open it, remove the password, save, then re-upload.'); }
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  return window.XLSX.utils.sheet_to_csv(ws);
+}
+
+async function readDOCX(file){
+  await loadScript(CDN.mammoth);
+  try{
+    const r=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+    return r.value||'';
+  }catch(err){ throw new Error('Locked or unreadable Word file. Remove the password, save, then re-upload.'); }
+}
+
+$('#fileIn').onchange=async(e)=>{
+  const f=e.target.files[0]; if(!f) return;
+  const name=f.name.toLowerCase();
+  const lbl=document.querySelector('.filebtn'); const orig=lbl?lbl.firstChild.textContent:'';
+  if(lbl) lbl.firstChild.textContent='⏳ Reading '+f.name+' …';
+  try{
+    let text='';
+    if(name.endsWith('.pdf')){
+      text=await readPDF(f);
+      if(!state.key) toast('PDF read — turn on the AI toggle for cleaner results');
+    } else if(name.endsWith('.xlsx')||name.endsWith('.xls')){
+      text=await readXLSX(f);
+    } else if(name.endsWith('.docx')){
+      text=await readDOCX(f);
+    } else {
+      text=await f.text();   // csv / txt / plain
+    }
+    $('#feedText').value=String(text||'').slice(0,200000);
+    if(text.trim()) runImport(); else toast('That file had no readable text');
+  }catch(err){ toast(err.message||'Could not read that file'); }
+  finally{ if(lbl) lbl.firstChild.textContent=orig; e.target.value=''; }
+};
+$('#clearTx').onclick=()=>{
+  state.tx=[]; localStorage.removeItem(LS.tx);
+  state.biz=structuredClone(SAMPLE_BIZ); localStorage.setItem(LS.biz, JSON.stringify(state.biz));
+  pendingTx=[]; $('#feedText').value=''; $('#feedPreview').innerHTML=''; $('#commitBtn').disabled=true;
+  closeData(); toast('Reset to sample data');
+};
+
+/* ============================================================
+   6. CARD RENDERER
+   ============================================================ */
+function el(tag,cls,html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function renderCards(cards){
+  board.innerHTML='';
+  if(!cards || !cards.length) return;
+  const lbl=el('div','sectlabel','<span>Live answer</span><span class="ln"></span>');
+  board.appendChild(lbl);
+
+  // group consecutive KPIs into a 2-col grid for density
+  let i=0;
+  while(i<cards.length){
+    const c=cards[i];
+    if(c.type==='kpi'){
+      const grp=[]; while(i<cards.length && cards[i].type==='kpi'){ grp.push(cards[i]); i++; }
+      const wrap=el('div','grid2');
+      grp.forEach(k=>wrap.appendChild(kpiCard(k)));
+      board.appendChild(wrap);
+    } else {
+      board.appendChild(renderOne(c)); i++;
+    }
+  }
+}
+function kpiCard(k){
+  const tr=(k.trend||'flat').toLowerCase();
+  const arrow=tr==='up'?'▲':tr==='down'?'▼':'■';
+  const card=el('div','card kpi');
+  card.appendChild(el('div','ctitle',esc(k.label)));
+  card.appendChild(el('div','val',esc(k.value)));
+  if(k.delta) card.appendChild(el('div','delta '+tr, `${arrow} ${esc(k.delta)}`));
+  return card;
+}
+function renderOne(c){
+  if(c.type==='list'){
+    const card=el('div','card list');
+    card.appendChild(el('div','ctitle',esc(c.label||'List')));
+    const ul=el('ul');
+    (c.items||[]).forEach(it=>{ const li=el('li'); li.appendChild(el('span','mk')); li.appendChild(el('span',null,esc(it))); ul.appendChild(li); });
+    card.appendChild(ul); return card;
+  }
+  if(c.type==='chart'){
+    const card=el('div','card chart');
+    card.appendChild(el('div','ctitle',esc(c.label||'Chart')));
+    const bars=(c.bars||[]).map(b=>({x:b.x,y:Number(b.y)||0}));
+    const max=Math.max(1,...bars.map(b=>b.y));
+    const row=el('div','bars');
+    bars.forEach(b=>{
+      const col=el('div','b');
+      col.appendChild(el('span','yl',esc(b.y)));
+      const fill=el('div','fill'); fill.style.height=(b.y/max*100)+'%';
+      col.appendChild(fill);
+      col.appendChild(el('span','xl',esc(b.x)));
+      row.appendChild(col);
+    });
+    card.appendChild(row); return card;
+  }
+  // note
+  const card=el('div','card note');
+  if(c.label) card.appendChild(el('span','ctitle',esc(c.label)));
+  card.appendChild(el('div',null,esc(c.text||'')));
+  return card;
+}
+
+/* ============================================================
+   7. UI STATE / HISTORY
+   ============================================================ */
+function setMode(m){
+  state.mode=m;
+  stage.classList.remove('state-listening','state-speaking','state-thinking');
+  if(m!=='idle') stage.classList.add('state-'+m);
+  const L=LANG[state.lang];
+  micGlyph.textContent = m==='listening'?'⏹':m==='speaking'?'🔊':'🎙️';
+  statusLead.textContent = m==='listening'?L.listening : m==='speaking'?L.speaking : m==='thinking'?L.thinking : L.tap;
+  if(m==='idle' && !statusSub.textContent) setSub(L.hint);
+}
+function setSub(txt, who){
+  statusSub.textContent=txt||'';
+  statusSub.className='sub'+(who?(' '+who):'');
+}
+function pushHist(who,text){
+  state.hist.push({who,text,t:Date.now()});
+  state.hist=state.hist.slice(-30);
+  localStorage.setItem(LS.hist, JSON.stringify(state.hist));
+  renderHist();
+}
+function renderHist(){
+  const wrap=$('#histWrap'), box=$('#hist');
+  if(!state.hist.length){ wrap.hidden=true; return; }
+  wrap.hidden=false; box.innerHTML='';
+  [...state.hist].reverse().forEach(h=>{
+    const row=el('div','row '+h.who);
+    row.appendChild(el('div','who',h.who==='you'?'You':'Vāṇi'));
+    row.appendChild(el('div','txt',esc(h.text)));
+    box.appendChild(row);
+  });
+}
+
+/* ============================================================
+   8. SETTINGS SHEET
+   ============================================================ */
+const scrim=$('#scrim'), sheet=$('#sheet');
+function openSheet(){
+  $('#apiKey').value=state.key;
+  $('#model').value=state.model;
+  populateVoices();
+  $('#bizData').value=JSON.stringify(state.biz,null,2);
+  document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.lang===state.lang));
+  $('#aiStatus').textContent=state.key?'on':'off';
+  scrim.classList.add('on'); sheet.classList.add('on');
+}
+function closeSheet(){ scrim.classList.remove('on'); sheet.classList.remove('on'); }
+
+$('#openSettings').onclick=openSheet;
+scrim.onclick=closeSheet;
+
+document.querySelectorAll('#langSeg button').forEach(b=>{
+  b.onclick=()=>{ document.querySelectorAll('#langSeg button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); };
+});
+
+$('#saveBtn').onclick=()=>{
+  state.key=$('#apiKey').value.trim();
+  state.model=$('#model').value;
+  if($('#voiceSel')) state.voice=$('#voiceSel').value;
+  const selLang=document.querySelector('#langSeg button.on');
+  if(selLang) state.lang=selLang.dataset.lang;
+  let bizErr=false;
+  try{ const parsed=JSON.parse($('#bizData').value); state.biz=parsed; }
+  catch(e){ bizErr=true; }
+  localStorage.setItem(LS.key,state.key);
+  localStorage.setItem(LS.model,state.model);
+  localStorage.setItem(LS.lang,state.lang);
+  localStorage.setItem(LS.voice,state.voice);
+  if(!bizErr) localStorage.setItem(LS.biz, JSON.stringify(state.biz));
+  applyLang();
+  closeSheet();
+  toast(bizErr ? 'Saved — but business JSON had an error, kept the old one' : 'Saved');
+};
+$('#resetBiz').onclick=()=>{ $('#bizData').value=JSON.stringify(SAMPLE_BIZ,null,2); };
+$('#clearHist').onclick=()=>{ state.hist=[]; localStorage.removeItem(LS.hist); renderHist(); toast('History cleared'); };
+
+/* ---------- language pill cycles ---------- */
+langBtn.onclick=()=>{
+  const order=['en','te','hi']; const i=order.indexOf(state.lang);
+  state.lang=order[(i+1)%order.length];
+  localStorage.setItem(LS.lang,state.lang);
+  applyLang();
+};
+function applyLang(){
+  langLabel.textContent=LANG[state.lang].label;
+  if(state.mode==='idle'){ setSub(''); setMode('idle'); }
+}
+
+/* ============================================================
+   9. INPUT WIRING
+   ============================================================ */
+core.onclick=toggleListen;
+$('#sendText').onclick=submitText;
+$('#textIn').addEventListener('keydown',e=>{ if(e.key==='Enter') submitText(); });
+function submitText(){
+  const v=$('#textIn').value.trim(); if(!v) return;
+  $('#textIn').value=''; handleQuery(v);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeSheet(); closeData(); } });
+
+/* free-feature quick chips — run the same brain as voice/typed input */
+document.querySelectorAll('#quick .chip').forEach(c=>{
+  c.onclick=()=>handleQuery(c.dataset.q);
+});
+
+/* voice picker population (Indian English voices surfaced first) */
+function populateVoices(){
+  const sel=$('#voiceSel'); if(!sel || !('speechSynthesis' in window)) return;
+  const voices=window.speechSynthesis.getVoices();
+  sel.innerHTML='';
+  const auto=document.createElement('option');
+  auto.value=''; auto.textContent='Auto — best Indian voice';
+  sel.appendChild(auto);
+  const norm=v=>v.lang.replace('_','-').toLowerCase();
+  const en=voices.filter(v=>norm(v).startsWith('en'));
+  const rest=voices.filter(v=>!norm(v).startsWith('en'));
+  const rank=v=>(norm(v)==='en-in'||INDIAN_VOICE_RX.test(v.name))?0:1;
+  en.sort((a,b)=>rank(a)-rank(b));
+  const add=v=>{
+    const o=document.createElement('option');
+    o.value=v.voiceURI||v.name;
+    const indian=(norm(v)==='en-in'||INDIAN_VOICE_RX.test(v.name))?' · Indian 🇮🇳':'';
+    o.textContent=`${v.name} (${v.lang})${indian}`;
+    sel.appendChild(o);
+  };
+  en.forEach(add); rest.forEach(add);
+  sel.value=state.voice||'';
+}
+
+/* sample preview — speaks a real business line in the picked voice */
+$('#sampleBtn').onclick=()=>{
+  const chosen=$('#voiceSel').value;
+  const prev=state.voice; state.voice=chosen;        // try the picked voice now
+  const samples={
+    en:'Cash position is ₹12.4L, +8.2% this month. You have 4 open follow-ups.',
+    te:'నగదు నిల్వ 12.4 లక్షలు, ఈ నెల 8 శాతం పెరిగింది. మీకు 4 పనులు ఉన్నాయి.',
+    hi:'नकद स्थिति 12.4 लाख है, इस महीने 8 प्रतिशत बढ़ी। आपके 4 फ़ॉलो-अप बाकी हैं।'
+  };
+  speak(samples[state.lang]||samples.en);
+  state.voice=prev;                                  // restore saved choice
+};
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2600);
+}
+
+/* ============================================================
+   10. PWA — blob manifest, blob service worker, canvas icon
+   ============================================================ */
+function makeIcon(size){
+  const c=document.createElement('canvas'); c.width=c.height=size;
+  const x=c.getContext('2d');
+  x.fillStyle='#0B0A12'; x.fillRect(0,0,size,size);
+  const g=x.createRadialGradient(size*0.5,size*0.46,size*0.05,size*0.5,size*0.5,size*0.5);
+  g.addColorStop(0,'#E8B25C'); g.addColorStop(1,'#F2754C');
+  x.fillStyle=g;
+  x.beginPath(); x.arc(size*0.5,size*0.5,size*0.30,0,Math.PI*2); x.fill();
+  x.fillStyle='#0B0A12'; x.font=`700 ${size*0.34}px "Noto Sans Telugu", serif`;
+  x.textAlign='center'; x.textBaseline='middle';
+  x.fillText('వా', size*0.5, size*0.54);
+  return c.toDataURL('image/png');
+}
+function installPWA(){
+  try{
+    const icon192=makeIcon(192), icon512=makeIcon(512);
+    const manifest={
+      name:'Vāṇi — Voice Chief of Staff', short_name:'Vāṇi',
+      start_url:'.', display:'standalone',
+      background_color:'#0B0A12', theme_color:'#0B0A12',
+      icons:[
+        {src:icon192,sizes:'192x192',type:'image/png',purpose:'any maskable'},
+        {src:icon512,sizes:'512x512',type:'image/png',purpose:'any maskable'}
+      ]
+    };
+    const mBlob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+    const mLink=document.createElement('link'); mLink.rel='manifest'; mLink.href=URL.createObjectURL(mBlob);
+    document.head.appendChild(mLink);
+    let aIcon=document.createElement('link'); aIcon.rel='apple-touch-icon'; aIcon.href=icon192; document.head.appendChild(aIcon);
+
+    if('serviceWorker' in navigator){
+      const sw=`const C='vani-v1';self.addEventListener('install',e=>self.skipWaiting());`+
+        `self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));`+
+        `self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});`;
+      const swBlob=new Blob([sw],{type:'text/javascript'});
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+    }
+  }catch(e){ /* non-fatal */ }
+}
+
+/* ============================================================
+   11. BOOT
+   ============================================================ */
+function boot(){
+  sizeCanvas();
+  if(reduceMotion){ drawOrb(); } else { requestAnimationFrame(drawOrb); }
+  applyLang();
+  setMode('idle');
+  renderHist();
+  // warm up voices list (some browsers populate async)
+  if('speechSynthesis' in window){ window.speechSynthesis.getVoices(); populateVoices(); }
+  installPWA();
+  if(!state.key && !state.hist.length){
+    setSub(LANG[state.lang].hint);
+  }
+}
+if('speechSynthesis' in window){ window.speechSynthesis.onvoiceschanged=()=>populateVoices(); }
+boot();
+</script>
+</body>
+</html>
